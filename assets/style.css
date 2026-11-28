@@ -101,3 +101,7 @@ nav .submenu small{display:block;color:var(--accent);font-size:.75rem}
 .quick-link:hover{border-color:var(--accent)}
 .quick-link small{color:var(--muted)}
 .quick-link[aria-disabled="true"]{opacity:.7}
+
+/* v3: brush-style display font to match the brush logo */
+h1,h2{font-family:"Kaushan Script","Cormorant Garamond",cursive;font-weight:400;letter-spacing:.5px}
+h1{color:var(--text)}
