@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xianxia Survivor | XpektGames</title>
+  <meta name="description" content="Xianxia Survivor, an upcoming indie game by XpektGames for PC, iOS and Android. Sign up for the beta.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Xianxia Survivor | XpektGames">
+  <meta property="og:description" content="Xianxia Survivor, an upcoming indie game by XpektGames for PC, iOS and Android. Sign up for the beta.">
+  <meta property="og:image" content="https://xpektgames.github.io/assets/img/og-image.jpg">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="logo" href="index.html"><img src="assets/img/logo-header.png" alt="XpektGames home" width="160" height="76"></a>
+      <nav aria-label="Main">
+        <button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+        <ul>
+          <li class="has-menu">
+            <a href="games.html" aria-current="page">Games <span aria-hidden="true">&#9662;</span></a>
+            <ul class="submenu">
+              <li><a href="xianxia-survivor.html" aria-current="page">Xianxia Survivor <small>Coming soon</small></a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <span class="badge">Coming soon</span>
+        <h1>Xianxia Survivor</h1>
+        <span class="placeholder-note">Placeholder</span>
+        <p class="lead">[Short pitch: for example, rise from mortal to immortal cultivator and survive endless waves of demons.]</p>
+        <a class="btn btn-primary" href="#beta">Join the beta</a>
+        <a class="btn btn-ghost" href="#inquiry">Send an inquiry</a>
+      </div>
+    </section>
+
+    <section id="links" class="tight">
+      <div class="wrap">
+        <h2>Get the game and join the community</h2>
+        <!-- Replace each href="#" with the real link and remove aria-disabled when it exists. -->
+        <div class="quick-links">
+          <a class="quick-link" href="#" aria-disabled="true" title="Link coming soon"><strong>Steam</strong><small>PC &middot; soon</small></a>
+          <a class="quick-link" href="#" aria-disabled="true" title="Link coming soon"><strong>App Store</strong><small>iOS &middot; soon</small></a>
+          <a class="quick-link" href="#" aria-disabled="true" title="Link coming soon"><strong>Google Play</strong><small>Android &middot; soon</small></a>
+          <a class="quick-link" href="#" aria-disabled="true" title="Link coming soon"><strong>Reddit</strong><small>Community &middot; soon</small></a>
+          <a class="quick-link" href="#" aria-disabled="true" title="Link coming soon"><strong>Discord</strong><small>Community &middot; soon</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="trailer">
+      <div class="wrap">
+        <h2>Trailer</h2>
+        <!-- To add the trailer, replace the div below with:
+        <div class="trailer"><iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Xianxia Survivor trailer" allowfullscreen></iframe></div> -->
+        <div class="ph">Trailer goes here (YouTube embed)</div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="wrap">
+        <h2>Screenshots</h2>
+        <!-- Put images in assets/img/ and replace each div with <img src="assets/img/xs-1.jpg" alt="..."> -->
+        <div class="grid grid-3">
+          <div class="ph">Screenshot 1</div>
+          <div class="ph">Screenshot 2</div>
+          <div class="ph">Screenshot 3</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="beta">
+      <div class="wrap grid grid-2">
+        <div>
+          <h2>Join the beta</h2>
+          <p>Sign up to play Xianxia Survivor before release and help shape the game. You'll get an email when beta keys go out.</p>
+        </div>
+        <!-- GitHub Pages can't receive forms, so for now this opens the visitor's email app.
+             Swap the action for a form service (Formspree, Google Forms) to collect signups directly. -->
+        <form action="mailto:hello@example.com?subject=Xianxia%20Survivor%20beta%20signup" method="post" enctype="text/plain">
+          <div><label for="b-name">Name</label><input id="b-name" name="name" required></div>
+          <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" required></div>
+          <div><label for="b-platform">Platform</label>
+            <select id="b-platform" name="platform"><option>PC (Steam)</option><option>Android</option><option>iOS</option></select></div>
+          <div><button class="btn btn-primary" type="submit">Sign up for beta</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="inquiry">
+      <div class="wrap grid grid-2">
+        <div>
+          <h2>Send an inquiry</h2>
+          <p>Press, business, or questions about the game? Get in touch.</p>
+          <span class="placeholder-note">Placeholder</span>
+          <p>Email: <a href="mailto:hello@example.com">hello@example.com</a></p>
+        </div>
+        <form action="mailto:hello@example.com?subject=Inquiry" method="post" enctype="text/plain">
+          <div><label for="i-name">Name</label><input id="i-name" name="name" required></div>
+          <div><label for="i-email">Email</label><input id="i-email" name="email" type="email" required></div>
+          <div><label for="i-topic">Topic</label>
+            <select id="i-topic" name="topic"><option>General</option><option>Press</option><option>Business</option><option>Bug report</option></select></div>
+          <div><label for="i-msg">Message</label><textarea id="i-msg" name="message" required></textarea></div>
+          <div><button class="btn btn-primary" type="submit">Send inquiry</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="site">
+    <div class="wrap">
+      <span>&copy; <span id="year">2026</span> XpektGames. All rights reserved.</span>
+      <span><a href="xianxia-survivor.html#inquiry">Contact</a> &middot; <a href="https://github.com/XpektGames">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

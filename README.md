@@ -1,6 +1,6 @@
 # XpektGames website
 
-Static site for XpektGames, served by GitHub Pages at https://xpektgames.github.io.
+Static site for XpektGames (solo indie developer), served by GitHub Pages at https://xpektgames.github.io.
 
 - `index.html` home, `game.html` game page, `about.html`, `contact.html`
 - `assets/style.css` styles, `assets/site.js` mobile menu
