@@ -105,3 +105,13 @@ nav .submenu small{display:block;color:var(--accent);font-size:.75rem}
 /* v3: brush-style display font to match the brush logo */
 h1,h2{font-family:"Kaushan Script","Cormorant Garamond",cursive;font-weight:400;letter-spacing:.5px}
 h1{color:var(--text)}
+
+/* v4: Xianxia Survivor key art */
+.game-banner{padding:0;background:#000}
+.game-banner img{width:100%;height:auto;display:block}
+.hero.game-intro{padding-top:40px}
+.game-card-art{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block}
+nav .submenu .game-link{display:flex;align-items:center;gap:12px}
+nav .submenu .game-link img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
+nav .submenu{min-width:260px}
+nav .submenu .game-link span{white-space:nowrap}
