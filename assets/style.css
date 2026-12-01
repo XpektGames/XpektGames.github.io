@@ -146,3 +146,8 @@ nav .submenu .game-link span{white-space:nowrap}
 .screenshots .shot-wide{grid-column:1/-1}
 .grid.screenshots{grid-template-columns:1fr 1fr}
 @media (max-width:700px){.grid.screenshots{grid-template-columns:1fr}}
+
+/* v8: free demo */
+.demo-note{margin:.6rem 0 0;font-size:.9rem;color:rgba(255,255,255,.6)}
+.quick-link[href^="https://xpektgames.itch.io"]{border-color:rgba(212,175,55,.6)}
+.quick-link[href^="https://xpektgames.itch.io"] small{color:#d4af37}
