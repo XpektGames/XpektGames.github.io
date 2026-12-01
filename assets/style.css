@@ -143,3 +143,6 @@ nav .submenu .game-link span{white-space:nowrap}
 .screenshots a{display:block;border-radius:10px;overflow:hidden;border:1px solid rgba(212,175,55,.35);transition:border-color .2s,transform .2s}
 .screenshots a:hover{border-color:#d4af37;transform:translateY(-2px)}
 .screenshots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.screenshots .shot-wide{grid-column:1/-1}
+.grid.screenshots{grid-template-columns:1fr 1fr}
+@media (max-width:700px){.grid.screenshots{grid-template-columns:1fr}}
