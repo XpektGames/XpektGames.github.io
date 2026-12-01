@@ -138,3 +138,8 @@ nav .submenu .game-link span{white-space:nowrap}
 .features .card h3{font-size:1.3rem}
 .grid.features{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:700px){.grid.features{grid-template-columns:1fr}}
+
+/* v7: screenshots */
+.screenshots a{display:block;border-radius:10px;overflow:hidden;border:1px solid rgba(212,175,55,.35);transition:border-color .2s,transform .2s}
+.screenshots a:hover{border-color:#d4af37;transform:translateY(-2px)}
+.screenshots img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
