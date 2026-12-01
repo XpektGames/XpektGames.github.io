@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#000000">
   <meta property="og:title" content="Xianxia Survivor | XpektGames">
   <meta property="og:description" content="Xianxia Survivor, an upcoming indie game by XpektGames for PC, iOS and Android. Sign up for the beta.">
-  <meta property="og:image" content="https://xpektgames.com/assets/img/og-image.jpg">
+  <meta property="og:image" content="https://xpektgames.com/assets/img/xianxia-survivor/og.jpg">
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/site.js" defer></script>
 </head>
@@ -27,7 +27,7 @@
           <li class="has-menu">
             <a href="games.html" aria-current="page">Games <span aria-hidden="true">&#9662;</span></a>
             <ul class="submenu">
-              <li><a href="xianxia-survivor.html" aria-current="page">Xianxia Survivor <small>Coming soon</small></a></li>
+              <li><a class="game-link" href="xianxia-survivor.html" aria-current="page"><img src="assets/img/xianxia-survivor/thumb-96.jpg" alt="" width="40" height="40" loading="lazy"><span>Xianxia Survivor <small>Coming soon</small></span></a></li>
             </ul>
           </li>
         </ul>
@@ -35,7 +35,14 @@
     </div>
   </header>
   <main>
-    <section class="hero">
+    <section class="game-banner">
+      <picture>
+        <source media="(min-width: 701px)" srcset="assets/img/xianxia-survivor/banner-960.jpg 960w, assets/img/xianxia-survivor/banner-1920.jpg 1920w" sizes="100vw">
+        <img src="assets/img/xianxia-survivor/key-art-800.jpg" srcset="assets/img/xianxia-survivor/key-art-800.jpg 800w, assets/img/xianxia-survivor/key-art-1280.jpg 1280w" sizes="100vw" alt="Xianxia Survivor key art: three cultivators fight demons, with the title in brush lettering" width="1280" height="720" fetchpriority="high">
+      </picture>
+    </section>
+
+    <section class="hero game-intro">
       <div class="wrap">
         <span class="badge">Coming soon</span>
         <h1>Xianxia Survivor</h1>
