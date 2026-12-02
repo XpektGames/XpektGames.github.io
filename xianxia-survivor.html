@@ -114,14 +114,19 @@
           <h2>Join the beta</h2>
           <p>Sign up to play Xianxia Survivor before release and help shape the game. You'll get an email when beta keys go out.</p>
         </div>
-        <!-- GitHub Pages can't receive forms, so for now this opens the visitor's email app.
-             Swap the action for a form service (Formspree, Google Forms) to collect signups directly. -->
-        <form action="mailto:support@xpektgames.com?subject=Xianxia%20Survivor%20beta%20signup" method="post" enctype="text/plain">
+        <!-- Sent through FormSubmit (formsubmit.co), which emails each submission to support@xpektgames.com. -->
+        <form class="js-form" action="https://formsubmit.co/support@xpektgames.com" method="post">
+          <input type="hidden" name="_subject" value="New beta signup: Xianxia Survivor">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://xpektgames.com/thanks.html">
+          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div><label for="b-name">Name</label><input id="b-name" name="name" required></div>
           <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" required></div>
           <div><label for="b-platform">Platform</label>
             <select id="b-platform" name="platform"><option>PC (Steam)</option><option>Android</option></select></div>
           <div><button class="btn btn-primary" type="submit">Sign up for beta</button></div>
+          <p class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -133,13 +138,19 @@
           <p>Press, business, or questions about the game? Get in touch.</p>
           <p>Email: <a href="mailto:support@xpektgames.com">support@xpektgames.com</a></p>
         </div>
-        <form action="mailto:support@xpektgames.com?subject=Inquiry" method="post" enctype="text/plain">
+        <form class="js-form" action="https://formsubmit.co/support@xpektgames.com" method="post">
+          <input type="hidden" name="_subject" value="New inquiry from xpektgames.com">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://xpektgames.com/thanks.html">
+          <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div><label for="i-name">Name</label><input id="i-name" name="name" required></div>
           <div><label for="i-email">Email</label><input id="i-email" name="email" type="email" required></div>
           <div><label for="i-topic">Topic</label>
             <select id="i-topic" name="topic"><option>General</option><option>Press</option><option>Business</option><option>Bug report</option></select></div>
           <div><label for="i-msg">Message</label><textarea id="i-msg" name="message" required></textarea></div>
           <div><button class="btn btn-primary" type="submit">Send inquiry</button></div>
+          <p class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
