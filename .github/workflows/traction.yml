@@ -1,0 +1,46 @@
+name: Collect traction stats
+
+# Saves a snapshot of Discord, Reddit, YouTube, itch.io and website numbers
+# to the "traction-data" branch every 3 hours. dashboard.html reads it.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-wi5nvd]
+    paths: [".github/scripts/collect_traction.py", ".github/workflows/traction.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traction
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out data branch
+        run: |
+          if git ls-remote --exit-code origin traction-data >/dev/null; then
+            git fetch --depth 1 origin traction-data
+            git worktree add data FETCH_HEAD
+          else
+            git worktree add --detach data
+            cd data && git checkout --orphan traction-data && git rm -rfq . && cd ..
+          fi
+      - name: Collect
+        env:
+          ITCH_API_KEY: ${{ secrets.ITCH_API_KEY }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: python3 .github/scripts/collect_traction.py data
+      - name: Save
+        run: |
+          cd data
+          git config user.name "traction-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json history.json
+          git commit -qm "Traction snapshot $(date -u +%FT%TZ)" || exit 0
+          git push origin HEAD:refs/heads/traction-data
