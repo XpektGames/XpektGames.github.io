@@ -168,12 +168,21 @@
 </main>
 
 <footer class="hidden" id="foot-wrap">
-  <div class="wrap" id="foot">Snapshots are saved every 3 hours, encrypted with your password. Discord, Reddit and the itch.io rating also refresh live when you open this page.</div>
+  <div class="wrap" id="foot">New snapshot about every 15 minutes, encrypted with your password. This page re-checks every 2 minutes while open. Discord, Reddit and the itch.io rating also refresh live when you open this page.</div>
 </footer>
 
 <script>
 (() => {
-  const SEALED = "https://raw.githubusercontent.com/XpektGames/XpektGames.github.io/traction-sealed/stats.sealed.json";
+  const SEALED_API = "https://api.github.com/repos/XpektGames/XpektGames.github.io/contents/stats.sealed.json?ref=traction-sealed";
+  const SEALED_RAW = "https://raw.githubusercontent.com/XpektGames/XpektGames.github.io/traction-sealed/stats.sealed.json";
+  async function getSealed(bust) {
+    try { // the API has no cache delay; the raw file can lag up to 5 minutes
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(SEALED_API, { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store", signal: ctl.signal });
+      clearTimeout(t); if (r.ok) return await r.json();
+    } catch (e) {}
+    return getJSON(SEALED_RAW + bust);
+  }
   const PW_KEY = "xg-traction-pw";
   let password = null;
   try { password = localStorage.getItem(PW_KEY) || sessionStorage.getItem(PW_KEY); } catch (e) {}
@@ -310,7 +319,7 @@
     let pts = series(key);
     if (trendDays) pts = pts.filter((p) => p.t > Date.now() - trendDays * 864e5);
     box.replaceChildren();
-    if (pts.length < 2) { box.append(el("div", "empty", pts.length ? "Only one snapshot so far. The line appears after the next one (every 3 hours)." : "No data for this yet.")); return; }
+    if (pts.length < 2) { box.append(el("div", "empty", pts.length ? "Only one snapshot so far. The line appears after the next one (about 15 minutes)." : "No data for this yet.")); return; }
     lineChart(box, pts, METRICS.find((m) => m.k === key).label);
   }
 
@@ -425,7 +434,7 @@
     const bust = "?t=" + Date.now();
     let wrongPw = false, noData = false;
     const jobs = [
-      getJSON(SEALED + bust).then(async (box) => {
+      getSealed(bust).then(async (box) => {
         try { const d = await unseal(box, password); snap = d.latest || {}; hist = Array.isArray(d.history) ? d.history : []; }
         catch (e) { wrongPw = true; }
       }).catch(() => { noData = true; }),
@@ -484,6 +493,9 @@
   });
   $("#lockbtn").addEventListener("click", () => { forget(); showLock(); });
   if (password) load(); else showLock();
+  // keep it fresh while it's open: re-check every 2 minutes, and when you come back to the tab
+  setInterval(() => { if (password && !document.hidden) load(); }, 120000);
+  document.addEventListener("visibilitychange", () => { if (password && !document.hidden) load(); });
 })();
 </script>
 </body>

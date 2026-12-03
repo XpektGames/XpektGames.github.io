@@ -24,7 +24,8 @@ YOUTUBE_ID = "YjM-m5WYJIE"
 ITCH_GAME_ID = 5491129
 ITCH_GAME_URL = "https://xpektgames.itch.io/xianxia-survivor"
 GOATCOUNTER_SITE = os.environ.get("GOATCOUNTER_SITE", "xpektgames")
-HISTORY_LIMIT = 3000  # ~1 year at 8 runs/day
+HISTORY_LIMIT = 6000
+FULL_DETAIL_DAYS = 7  # every snapshot kept for a week, then one per hour, then one per 6 hours after 60 days
 
 
 def get(url, headers=None, raw=False):
@@ -237,6 +238,26 @@ TRACKED = {
 }
 
 
+def thin(history, now_iso):
+    now = dt.datetime.fromisoformat(now_iso.replace("Z", "+00:00"))
+    kept, seen = [], set()
+    for r in reversed(history):
+        try:
+            t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
+        except Exception:
+            continue
+        age = (now - t).days
+        if age < FULL_DETAIL_DAYS:
+            kept.append(r)
+            continue
+        hours = 1 if age < 60 else 6
+        bucket = (t.date(), t.hour // hours)
+        if bucket not in seen:
+            seen.add(bucket)
+            kept.append(r)
+    return list(reversed(kept))
+
+
 def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(outdir, exist_ok=True)
@@ -262,7 +283,7 @@ def main():
             if isinstance(v, (int, float)):
                 row[f"{src}.{k}"] = v
     history.append(row)
-    history = history[-HISTORY_LIMIT:]
+    history = thin(history, now)[-HISTORY_LIMIT:]
 
     with open(os.path.join(outdir, "latest.json"), "w") as f:
         json.dump(snap, f, indent=1)

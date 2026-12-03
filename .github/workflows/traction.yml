@@ -1,12 +1,12 @@
 name: Collect traction stats
 
-# Every 3 hours: collects Discord, Reddit, YouTube, itch.io and website
+# Every 15 minutes (GitHub may run it a few minutes late): collects Discord, Reddit, YouTube, itch.io and website
 # numbers, encrypts them with the STATS_PASSWORD secret, and saves the
 # sealed file to the "traction-sealed" branch. The dashboard decrypts it
 # in the browser with the same password. Nothing is ever saved unencrypted.
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
   push:
     branches: [claude/project-thread-wi5nvd]
@@ -37,14 +37,12 @@ jobs:
             exit 1
           fi
       - run: pip install --quiet cryptography
-      - name: Check out data branch
+      - name: Get the previous sealed stats
         run: |
+          mkdir -p data
           if git ls-remote --exit-code origin traction-sealed >/dev/null; then
             git fetch --depth 1 origin traction-sealed
-            git worktree add data FETCH_HEAD
-          else
-            git worktree add --detach data
-            cd data && git checkout --orphan traction-sealed && git rm -rfq . && cd ..
+            git show FETCH_HEAD:stats.sealed.json > data/stats.sealed.json || rm -f data/stats.sealed.json
           fi
       - name: Collect
         env:
@@ -58,11 +56,12 @@ jobs:
           python3 .github/scripts/collect_traction.py "$RUNNER_TEMP/plain"
           python3 .github/scripts/seal_stats.py close "$RUNNER_TEMP/plain" data/stats.sealed.json
           rm -rf "$RUNNER_TEMP/plain"
-      - name: Save
+      - name: Save (one commit, replaced each run, so the branch never piles up)
         run: |
           cd data
+          git init -q -b traction-sealed
           git config user.name "traction-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add stats.sealed.json
-          git commit -qm "Sealed traction snapshot" || exit 0
-          git push origin HEAD:refs/heads/traction-sealed
+          git commit -qm "Sealed traction snapshot"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/traction-sealed
