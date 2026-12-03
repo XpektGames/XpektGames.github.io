@@ -133,19 +133,20 @@ def youtube():
         )
         if m:
             out["likes"] = parse_count(m.group(1))
+        print("yt like bits", re.findall(r'likeCount[^,]{0,50}|along with [^"]{0,30}', page)[:8])
         m = re.search(r'"subscriberCountText":\{[^}]*?"simpleText":"([^"]+)"', page)
         if m:
             out["subscribers_text"] = m.group(1)
     except Exception as e:
         out["page_error"] = str(e)[:200]
-    if "views" not in out or "likes" not in out:
-        try:  # public mirror of YouTube counts (lags a little)
-            r = get(f"https://returnyoutubedislikeapi.com/votes?videoId={YOUTUBE_ID}")
-            out.setdefault("views", r.get("viewCount"))
-            out.setdefault("likes", r.get("likes"))
-            out["source"] = "returnyoutubedislike"
-        except Exception:
-            pass
+    try:  # public mirror of YouTube's own counts; its like count is the reliable one
+        r = get(f"https://returnyoutubedislikeapi.com/votes?videoId={YOUTUBE_ID}")
+        print("ryd", r)
+        out.setdefault("views", r.get("viewCount"))
+        if isinstance(r.get("likes"), int):
+            out["likes"] = r["likes"]
+    except Exception as e:
+        print("ryd failed", e)
     if out.get("views") is None:
         raise RuntimeError(out.get("page_error") or "view count not found")
     out.pop("page_error", None)
