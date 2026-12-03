@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-wi5nvd]
-    paths: [".github/scripts/collect_traction.py", ".github/workflows/traction.yml"]
 
 permissions:
   contents: write
