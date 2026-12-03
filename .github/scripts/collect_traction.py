@@ -34,6 +34,12 @@ def get(url, headers=None, raw=False):
     return body if raw else json.loads(body)
 
 
+def parse_count(text):
+    t = text.replace(",", "").strip().upper()
+    mult = 1000 if t.endswith("K") else 1000000 if t.endswith("M") else 1
+    return int(float(t.rstrip("KM")) * mult)
+
+
 def discord():
     d = get(f"https://discord.com/api/v10/invites/{DISCORD_INVITE}?with_counts=true")
     g = d.get("guild") or {}
@@ -44,8 +50,50 @@ def discord():
     }
 
 
+def reddit_token():
+    cid = os.environ.get("REDDIT_CLIENT_ID", "").strip()
+    sec = os.environ.get("REDDIT_CLIENT_SECRET", "").strip()
+    if not (cid and sec):
+        return None
+    import base64
+    req = urllib.request.Request(
+        "https://www.reddit.com/api/v1/access_token",
+        data=b"grant_type=client_credentials",
+        headers={
+            "User-Agent": "xpektgames-traction/1.0",
+            "Authorization": "Basic " + base64.b64encode(f"{cid}:{sec}".encode()).decode(),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())["access_token"]
+
+
 def reddit():
     last = None
+    tok = None
+    try:
+        tok = reddit_token()
+    except Exception as e:
+        last = e
+    if tok:
+        auth = {"Authorization": f"bearer {tok}", "User-Agent": "xpektgames-traction/1.0"}
+        about = get(f"https://oauth.reddit.com/r/{SUBREDDIT}/about", auth)["data"]
+        out = {"subscribers": about.get("subscribers"), "active": about.get("active_user_count")}
+        try:
+            posts = get(f"https://oauth.reddit.com/r/{SUBREDDIT}/new?limit=10", auth)["data"]["children"]
+            out["posts"] = [
+                {
+                    "title": p["data"].get("title"),
+                    "score": p["data"].get("score"),
+                    "comments": p["data"].get("num_comments"),
+                    "created": p["data"].get("created_utc"),
+                    "url": "https://www.reddit.com" + p["data"].get("permalink", ""),
+                }
+                for p in posts
+            ]
+        except Exception:
+            pass
+        return out
     for host in ("https://www.reddit.com", "https://old.reddit.com", "https://api.reddit.com"):
         try:
             about = get(f"{host}/r/{SUBREDDIT}/about.json")["data"]
@@ -80,11 +128,11 @@ def youtube():
         m = re.search(r'"viewCount":"(\d+)"', page)
         if m:
             out["views"] = int(m.group(1))
-        m = re.search(r'"likeCount":"?(\d+)', page) or re.search(
-            r'"accessibilityText":"like this video along with ([\d,]+) other', page
+        m = re.search(r'"likeCountIfIndifferent":\{"content":"([\d,.KkMm]+)"', page) or re.search(
+            r'"likeCount":"?(\d+)', page
         )
         if m:
-            out["likes"] = int(m.group(1).replace(",", "")) + (1 if "along with" in m.group(0) else 0)
+            out["likes"] = parse_count(m.group(1))
         m = re.search(r'"subscriberCountText":\{[^}]*?"simpleText":"([^"]+)"', page)
         if m:
             out["subscribers_text"] = m.group(1)

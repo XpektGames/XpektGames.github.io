@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Traction · XpektGames</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kaushan+Script&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#000000">
+  <style>
+    :root{--bg:#000;--surface:#0e0d0b;--surface-2:#1a1814;--text:#f4efe6;--muted:#a9a296;--faint:#6f695f;--accent:#d4a24c;--accent-2:#ecbd6b;--border:#2c2820;--up:#7fc77a;--down:#e27d6b;--radius:14px}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--accent-2);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+    header{border-bottom:1px solid var(--border);background:radial-gradient(ellipse at top right,rgba(212,162,76,.16),transparent 60%)}
+    header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px}
+    h1{font-family:"Kaushan Script",cursive;font-weight:400;font-size:clamp(1.8rem,5vw,2.5rem);margin:0;line-height:1.1}
+    h1 span{color:var(--accent-2)}
+    .meta{color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    button{font:inherit;cursor:pointer}
+    .btn{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#120e06;border:0;border-radius:10px;padding:9px 16px;font-weight:600}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .btn-ghost{background:transparent;color:var(--accent-2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-weight:500}
+    main{padding:20px 0 60px}
+    h2{font-size:.78rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:600;margin:28px 0 12px}
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+    .tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;position:relative}
+    .tile .src{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted);font-weight:600}
+    .tile .src a{font-weight:500;font-size:.75rem}
+    .tile .label{font-size:.85rem;color:var(--muted)}
+    .tile .val{font-size:2rem;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.15}
+    .tile .val small{font-size:.9rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:4px}
+    .tile .delta{font-size:.8rem;color:var(--faint);font-variant-numeric:tabular-nums;min-height:1.2em}
+    .delta .up{color:var(--up)} .delta .down{color:var(--down)}
+    .tile svg.spark{width:100%;height:36px;margin-top:6px;display:block}
+    .tile.pending .val{color:var(--faint);font-size:1.15rem;font-weight:600;padding:8px 0}
+    .tile .note{font-size:.78rem;color:var(--faint)}
+    .live{display:inline-block;font-size:.65rem;letter-spacing:.8px;text-transform:uppercase;color:var(--up);border:1px solid rgba(127,199,122,.4);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:2px}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+    .two{display:grid;gap:12px;grid-template-columns:1fr}
+    @media(min-width:860px){.two{grid-template-columns:1.6fr 1fr}}
+    .chart-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .chart-head .title{font-weight:600}
+    select{font:inherit;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;max-width:100%}
+    .chart{position:relative}
+    .chart svg{width:100%;height:auto;display:block;overflow:visible}
+    .tip{position:absolute;pointer-events:none;background:#1f1c17;border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.8rem;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+    .tip b{display:block;font-variant-numeric:tabular-nums}
+    .tip span{color:var(--muted)}
+    .empty{color:var(--faint);font-size:.9rem;padding:24px 4px;text-align:center}
+    ol.rank,ul.list{list-style:none;margin:0;padding:0}
+    ol.rank li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.88rem;position:relative}
+    ol.rank li:last-child{border-bottom:0}
+    ol.rank .bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);border-radius:2px;opacity:.8}
+    ol.rank .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+    ol.rank .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    ul.list li{padding:9px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+    ul.list li:last-child{border-bottom:0}
+    ul.list .sub{color:var(--muted);font-size:.78rem}
+    .links{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+    .links a{display:block;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text)}
+    .links a small{display:block;color:var(--muted);font-size:.78rem}
+    .links a:hover{border-color:var(--accent);text-decoration:none}
+    .setup{border:1px dashed #6b5427;background:rgba(212,162,76,.05)}
+    .setup li{margin:4px 0;color:var(--muted);font-size:.88rem}
+    .setup b{color:var(--text)}
+    .subtabs{display:flex;gap:6px;flex-wrap:wrap}
+    .subtabs button{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.8rem}
+    .subtabs button[aria-pressed="true"]{color:#120e06;background:var(--accent-2);border-color:var(--accent-2)}
+    footer{color:var(--faint);font-size:.78rem;padding:20px 0 40px;border-top:1px solid var(--border)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Xpekt<span>Games</span> traction</h1>
+    <div class="meta">
+      <span id="updated">Loading…</span>
+      <button class="btn" id="refresh">Refresh</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="setup" class="panel setup" hidden>
+    <strong>Not connected yet</strong>
+    <ul id="setup-list"></ul>
+  </div>
+
+  <h2>Community</h2>
+  <div class="grid" id="tiles-community"></div>
+
+  <h2>Game &amp; content</h2>
+  <div class="grid" id="tiles-game"></div>
+
+  <h2>Stores</h2>
+  <div class="grid" id="tiles-stores"></div>
+
+  <h2>Trend</h2>
+  <div class="panel">
+    <div class="chart-head">
+      <select id="metric" aria-label="Metric"></select>
+      <div class="subtabs" id="range">
+        <button data-days="7">7 days</button>
+        <button data-days="30" aria-pressed="true">30 days</button>
+        <button data-days="0">All</button>
+      </div>
+    </div>
+    <div class="chart" id="trend"></div>
+  </div>
+
+  <h2>Website · xpektgames.com</h2>
+  <div class="two">
+    <div class="panel">
+      <div class="chart-head"><span class="title">Visitors per day, last 30 days</span></div>
+      <div class="chart" id="daily"></div>
+    </div>
+    <div class="panel">
+      <div class="chart-head">
+        <span class="title">Top</span>
+        <div class="subtabs" id="toptabs">
+          <button data-k="top_pages" aria-pressed="true">Pages</button>
+          <button data-k="top_referrers">From</button>
+          <button data-k="top_countries">Countries</button>
+          <button data-k="top_systems">Devices</button>
+        </div>
+      </div>
+      <ol class="rank" id="toplist"></ol>
+    </div>
+  </div>
+
+  <h2>Reddit · newest posts</h2>
+  <div class="panel"><ul class="list" id="posts"></ul></div>
+
+  <h2>Open the full stats</h2>
+  <div class="links">
+    <a href="https://itch.io/dashboard/game/5491129/analytics" target="_blank" rel="noopener">itch.io analytics<small>Views, plays, referrers</small></a>
+    <a href="https://studio.youtube.com/video/YjM-m5WYJIE/analytics/tab-overview/period-default" target="_blank" rel="noopener">YouTube Studio<small>Trailer watch time &amp; sources</small></a>
+    <a href="https://xpektgames.goatcounter.com" target="_blank" rel="noopener">GoatCounter<small>Website visitors in detail</small></a>
+    <a href="https://www.reddit.com/r/XpektGames/about/insights" target="_blank" rel="noopener">Reddit insights<small>r/XpektGames traffic</small></a>
+    <a href="https://discord.com/channels/@me" target="_blank" rel="noopener">Discord<small>Server Settings → Server Insights</small></a>
+    <a href="https://partner.steamgames.com/" target="_blank" rel="noopener">Steamworks<small>Wishlists once the page is live</small></a>
+    <a href="https://play.google.com/console" target="_blank" rel="noopener">Google Play Console<small>Pre-registrations &amp; installs</small></a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" id="foot">Snapshots are saved every 3 hours. Discord, Reddit and the itch.io rating also refresh live when you open this page.</div>
+</footer>
+
+<script>
+(() => {
+  const REPO_RAW = "https://raw.githubusercontent.com/XpektGames/XpektGames.github.io/traction-data/";
+  const DISCORD = "FAnfd3PwNW", SUB = "XpektGames";
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (n) => n == null ? "–" : n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + "k" : Number(n).toLocaleString("en-US");
+  const safeUrl = (u) => typeof u === "string" && u.startsWith("https://") ? u : null;
+
+  let snap = {}, hist = [], live = {};
+
+  const METRICS = [
+    { k: "discord.members", label: "Discord members" },
+    { k: "discord.online", label: "Discord online" },
+    { k: "reddit.subscribers", label: "Reddit members" },
+    { k: "youtube.views", label: "Trailer views" },
+    { k: "youtube.likes", label: "Trailer likes" },
+    { k: "itch.views", label: "itch.io page views" },
+    { k: "itch.downloads", label: "itch.io downloads" },
+    { k: "website.visitors_30d", label: "Website visitors (30 days)" },
+  ];
+
+  async function getJSON(url, ms = 9000) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+    try { const r = await fetch(url, { signal: ctl.signal, cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+
+  // ---------- history helpers
+  function series(key) {
+    return hist.filter((r) => typeof r[key] === "number").map((r) => ({ t: new Date(r.t), v: r[key] }));
+  }
+  function valueAt(key, msAgo) {
+    const target = Date.now() - msAgo; let best = null;
+    for (const p of series(key)) { if (p.t.getTime() <= target) best = p; else break; }
+    return best;
+  }
+  function deltaNode(key, now) {
+    const d = el("div", "delta");
+    if (now == null) return d;
+    const parts = [["24h", 864e5], ["7d", 6048e5]];
+    let any = false;
+    parts.forEach(([lab, ms], i) => {
+      const old = valueAt(key, ms);
+      if (!old) return;
+      const diff = now - old.v; any = true;
+      if (i && d.childNodes.length) d.append(document.createTextNode("  ·  "));
+      const s = el("span", diff > 0 ? "up" : diff < 0 ? "down" : "", (diff > 0 ? "+" : diff < 0 ? "−" : "±") + fmt(Math.abs(diff)));
+      d.append(s, document.createTextNode(" " + lab));
+    });
+    if (!any) d.textContent = "Change shows after a day of snapshots";
+    return d;
+  }
+  function spark(key, now) {
+    const pts = series(key).filter((p) => p.t > Date.now() - 30 * 864e5);
+    if (now != null) pts.push({ t: new Date(), v: now });
+    if (pts.length < 2) return null;
+    const W = 200, H = 36, xs = pts.map((p) => +p.t), ys = pts.map((p) => p.v);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => x1 === x0 ? W : ((x - x0) / (x1 - x0)) * W;
+    const Y = (y) => y1 === y0 ? H / 2 : H - 3 - ((y - y0) / (y1 - y0)) * (H - 6);
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(+p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "none"); svg.classList.add("spark");
+    svg.innerHTML = `<path d="${d} L${W} ${H} L0 ${H} Z" fill="rgba(212,162,76,.12)"/><path d="${d}" fill="none" stroke="#d4a24c" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    return svg;
+  }
+
+  // ---------- tiles
+  function tile(o) {
+    const t = el("div", "tile" + (o.pending ? " pending" : ""));
+    const src = el("div", "src");
+    const name = el("span", null, o.source);
+    if (o.live) name.append(el("span", "live", "live"));
+    src.append(name);
+    if (o.href) { const a = el("a", null, "Open ↗"); a.href = o.href; a.target = "_blank"; a.rel = "noopener"; src.append(a); }
+    t.append(src, el("div", "label", o.label));
+    const v = el("div", "val", o.pending ? o.pending : fmt(o.value));
+    if (!o.pending && o.suffix) v.append(el("small", null, o.suffix));
+    t.append(v);
+    if (o.key && !o.pending) { t.append(deltaNode(o.key, o.value)); const s = spark(o.key, o.value); if (s) t.append(s); }
+    if (o.note) t.append(el("div", "note", o.note));
+    return t;
+  }
+  const num = (x) => typeof x === "number" ? x : null;
+
+  function renderTiles() {
+    const dc = { ...(snap.discord || {}), ...(live.discord || {}) };
+    const rd = { ...(snap.reddit || {}), ...(live.reddit || {}) };
+    const yt = snap.youtube || {}, it = { ...(snap.itch || {}), ...(live.itch || {}) }, web = snap.website || {};
+    const community = $("#tiles-community"); community.replaceChildren(
+      tile({ source: "Discord", live: !!live.discord, href: "https://discord.gg/" + DISCORD, label: "Members", key: "discord.members", value: num(dc.members), pending: dc.members == null && "Unavailable" }),
+      tile({ source: "Discord", live: !!live.discord, label: "Online now", key: "discord.online", value: num(dc.online), pending: dc.online == null && "Unavailable" }),
+      tile({ source: "Reddit", live: !!live.reddit, href: "https://www.reddit.com/r/" + SUB, label: "r/" + SUB + " members", key: "reddit.subscribers", value: num(rd.subscribers),
+             pending: rd.subscribers == null && "Couldn't read", note: rd.subscribers == null ? "Reddit blocks automatic reads. See setup above." : (rd.active != null ? fmt(rd.active) + " online now" : null) }),
+    );
+    const game = $("#tiles-game"); game.replaceChildren(
+      tile({ source: "YouTube · trailer", href: "https://youtu.be/YjM-m5WYJIE", label: "Views", key: "youtube.views", value: num(yt.views), pending: yt.views == null && "Unavailable" }),
+      tile({ source: "YouTube · trailer", label: "Likes", key: "youtube.likes", value: num(yt.likes), pending: yt.likes == null && "Unavailable", note: yt.subscribers_text ? "Channel: " + yt.subscribers_text : null }),
+      tile({ source: "itch.io · demo", href: "https://xpektgames.itch.io/xianxia-survivor", label: "Page views", key: "itch.views", value: num(it.views), pending: it.views == null && "Needs API key" }),
+      tile({ source: "itch.io · demo", label: "Downloads", key: "itch.downloads", value: num(it.downloads), pending: it.downloads == null && "Needs API key", note: it.downloads != null ? "Browser plays are only in itch.io analytics" : null }),
+      tile({ source: "itch.io · demo", live: !!live.itch, label: "Rating", value: it.rating_count ? Number(it.rating).toFixed(1) : null, suffix: it.rating_count ? "★ from " + it.rating_count : "",
+             pending: !it.rating_count && "No ratings yet" }),
+      tile({ source: "Website", href: "https://xpektgames.goatcounter.com", label: "Visitors, last 30 days", key: "website.visitors_30d", value: num(web.visitors_30d), pending: web.visitors_30d == null && "Needs GoatCounter" }),
+    );
+    const stores = $("#tiles-stores"); stores.replaceChildren(
+      tile({ source: "Steam", href: "https://partner.steamgames.com/", label: "Wishlists", pending: "After store page is live", note: "Steamworks has no public wishlist feed; open Steamworks to see them." }),
+      tile({ source: "Google Play", href: "https://play.google.com/console", label: "Pre-registrations", pending: "Not live yet" }),
+    );
+  }
+
+  function renderSetup() {
+    const items = [];
+    if (snap.itch && snap.itch.needs_key) items.push(["itch.io views & downloads:", " add an itch.io API key as the ITCH_API_KEY secret."]);
+    if (snap.website && snap.website.needs_token) items.push(["Website visitors:", " create the GoatCounter account and add its API token as GOATCOUNTER_TOKEN."]);
+    if (snap.website && snap.website.error) items.push(["Website visitors:", " GoatCounter didn't answer (" + snap.website.error + ")."]);
+    if (!live.reddit && (snap.reddit || {}).error) items.push(["Reddit:", " Reddit blocks automatic reads. Optional: add a Reddit app's REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET."]);
+    const ul = $("#setup-list"); ul.replaceChildren(...items.map(([b, t]) => { const li = el("li"); li.append(el("b", null, b), document.createTextNode(t)); return li; }));
+    $("#setup").hidden = !items.length;
+  }
+
+  // ---------- trend chart
+  let trendDays = 30;
+  function renderTrend() {
+    const key = $("#metric").value; const box = $("#trend");
+    let pts = series(key);
+    if (trendDays) pts = pts.filter((p) => p.t > Date.now() - trendDays * 864e5);
+    box.replaceChildren();
+    if (pts.length < 2) { box.append(el("div", "empty", pts.length ? "Only one snapshot so far. The line appears after the next one (every 3 hours)." : "No data for this yet.")); return; }
+    lineChart(box, pts, METRICS.find((m) => m.k === key).label);
+  }
+
+  function niceMax(v) { if (v <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return v; }
+  const dfmt = (d, withTime) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (withTime ? " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "");
+
+  function lineChart(box, pts, label) {
+    const W = 760, H = 260, L = 44, R = 12, T = 12, B = 28;
+    const xs = pts.map((p) => +p.t), x0 = xs[0], x1 = xs[xs.length - 1];
+    const vmin = Math.min(...pts.map((p) => p.v)), vmax = Math.max(...pts.map((p) => p.v));
+    const lo = vmin > 0 && vmin > vmax * 0.6 ? Math.floor(vmin * 0.95) : 0;
+    const hi = lo + niceMax(Math.max(1, vmax - lo));
+    const X = (x) => L + ((x - x0) / Math.max(1, x1 - x0)) * (W - L - R);
+    const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    let g = "";
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + ((hi - lo) * i) / 4, y = Y(v).toFixed(1);
+      g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#2c2820" stroke-width="1"/><text x="${L - 8}" y="${+y + 4}" text-anchor="end" fill="#a9a296" font-size="11">${fmt(Math.round(v * 10) / 10)}</text>`;
+    }
+    const ticks = 5;
+    for (let i = 0; i < ticks; i++) {
+      const x = x0 + ((x1 - x0) * i) / (ticks - 1);
+      g += `<text x="${X(x).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === ticks - 1 ? "end" : "middle"}" fill="#a9a296" font-size="11">${dfmt(new Date(x))}</text>`;
+    }
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(+p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label + " over time");
+    svg.innerHTML = g + `<path d="${d} L${X(x1)} ${Y(lo)} L${L} ${Y(lo)} Z" fill="rgba(212,162,76,.10)"/>` +
+      `<path d="${d}" fill="none" stroke="#d4a24c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<line id="cross" y1="${T}" y2="${H - B}" stroke="#6f695f" stroke-dasharray="3 3" visibility="hidden"/>` +
+      `<circle id="dot" r="5" fill="#ecbd6b" stroke="#0e0d0b" stroke-width="2" visibility="hidden"/>` +
+      `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
+    const tip = el("div", "tip");
+    box.append(svg, tip);
+    const cross = svg.querySelector("#cross"), dot = svg.querySelector("#dot");
+    const move = (ev) => {
+      const r = svg.getBoundingClientRect(); const cx = ((ev.clientX - r.left) / r.width) * W;
+      let best = pts[0], bd = Infinity; for (const p of pts) { const dd = Math.abs(X(+p.t) - cx); if (dd < bd) { bd = dd; best = p; } }
+      const px = X(+best.t), py = Y(best.v);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.setAttribute("visibility", "visible");
+      tip.replaceChildren(el("b", null, fmt(best.v) + " " + label.toLowerCase()), el("span", null, dfmt(best.t, true)));
+      tip.style.display = "block"; tip.style.left = (px / W) * r.width + "px"; tip.style.top = (py / H) * r.height + "px";
+    };
+    const leave = () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", leave);
+  }
+
+  // ---------- website panels
+  function renderDaily() {
+    const box = $("#daily"); box.replaceChildren();
+    const daily = (snap.website || {}).daily_30d;
+    if (!daily || !Object.keys(daily).length) { box.append(el("div", "empty", (snap.website || {}).needs_token ? "Connect GoatCounter to see daily visitors." : "No visitors recorded yet.")); return; }
+    const days = Object.keys(daily).sort().slice(-30), vals = days.map((d) => daily[d] || 0);
+    const W = 520, H = 200, L = 34, R = 6, T = 10, B = 24, n = days.length;
+    const hi = niceMax(Math.max(1, ...vals)); const bw = (W - L - R) / n;
+    const Y = (v) => T + (1 - v / hi) * (H - T - B);
+    let g = "";
+    for (let i = 0; i <= 2; i++) { const v = (hi * i) / 2, y = Y(v); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#2c2820"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" fill="#a9a296" font-size="11">${fmt(v)}</text>`; }
+    days.forEach((d, i) => {
+      const x = L + i * bw + 1, w = Math.max(1, bw - 2), y = Y(vals[i]), h = Math.max(0, Y(0) - y);
+      if (h > 0) g += `<path d="M${x} ${Y(0)} V${y + Math.min(3, h)} Q${x} ${y} ${x + Math.min(3, w / 2)} ${y} H${x + w - Math.min(3, w / 2)} Q${x + w} ${y} ${x + w} ${y + Math.min(3, h)} V${Y(0)} Z" fill="#d4a24c"/>`;
+      g += `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" data-i="${i}"/>`;
+      if (i === 0 || i === n - 1 || i === Math.floor(n / 2)) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}" fill="#a9a296" font-size="11">${dfmt(new Date(d + "T00:00:00"))}</text>`;
+    });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Website visitors per day");
+    svg.innerHTML = g; const tip = el("div", "tip"); box.append(svg, tip);
+    const show = (ev) => {
+      const i = ev.target.getAttribute && ev.target.getAttribute("data-i"); if (i == null) return;
+      const r = svg.getBoundingClientRect();
+      tip.replaceChildren(el("b", null, fmt(vals[i]) + " visitors"), el("span", null, dfmt(new Date(days[i] + "T00:00:00"))));
+      tip.style.display = "block"; tip.style.left = ((L + (+i + .5) * bw) / W) * r.width + "px"; tip.style.top = (Y(vals[i]) / H) * r.height + "px";
+    };
+    svg.addEventListener("pointerover", show); svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointerleave", () => tip.style.display = "none");
+  }
+
+  let topKey = "top_pages";
+  function renderTop() {
+    const rows = ((snap.website || {})[topKey]) || []; const ol = $("#toplist"); ol.replaceChildren();
+    if (!rows.length) { const li = el("li"); li.append(el("span", "name", (snap.website || {}).needs_token ? "Connect GoatCounter to see this." : "Nothing yet.")); ol.append(li); return; }
+    const max = Math.max(...rows.map((r) => r.visitors || 0), 1);
+    rows.forEach((r) => {
+      const li = el("li"); li.append(el("span", "name", r.path || r.name || "?"), el("span", "n", fmt(r.visitors)));
+      const b = el("span", "bar"); b.style.width = ((r.visitors || 0) / max) * 100 + "%"; li.append(b); ol.append(li);
+    });
+  }
+
+  function renderPosts() {
+    const posts = (live.reddit && live.reddit.posts) || (snap.reddit || {}).posts || [];
+    const ul = $("#posts"); ul.replaceChildren();
+    if (!posts.length) { ul.append(el("li", "sub", "No posts could be read. Open r/" + SUB + " to check.")); return; }
+    posts.slice(0, 8).forEach((p) => {
+      const li = el("li"); const href = safeUrl(p.url);
+      const a = el(href ? "a" : "span", null, p.title || "(untitled)"); if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener"; }
+      const when = p.created ? dfmt(new Date(p.created * 1000)) : "";
+      li.append(a, el("div", "sub", `${fmt(p.score)} points · ${fmt(p.comments)} comments · ${when}`)); ul.append(li);
+    });
+  }
+
+  function renderAll() {
+    renderTiles(); renderSetup(); renderTrend(); renderDaily(); renderTop(); renderPosts();
+    const u = snap.updated ? new Date(snap.updated) : null;
+    $("#updated").textContent = u ? "Snapshot " + dfmt(u, true) + (Object.keys(live).length ? " · live: " + Object.keys(live).join(", ") : "") : "No snapshot yet";
+  }
+
+  // ---------- loading
+  async function load() {
+    const btn = $("#refresh"); btn.disabled = true; btn.textContent = "Loading…";
+    const bust = "?t=" + Date.now();
+    const jobs = [
+      getJSON(REPO_RAW + "latest.json" + bust).then((d) => snap = d).catch(() => {}),
+      getJSON(REPO_RAW + "history.json" + bust).then((d) => hist = Array.isArray(d) ? d : []).catch(() => {}),
+      getJSON(`https://discord.com/api/v10/invites/${DISCORD}?with_counts=true`).then((d) => {
+        if (typeof d.approximate_member_count === "number") live.discord = { members: d.approximate_member_count, online: d.approximate_presence_count };
+      }).catch(() => {}),
+      getJSON(`https://www.reddit.com/r/${SUB}/about.json?raw_json=1`, 6000).then(async (d) => {
+        const a = d.data || {}; if (typeof a.subscribers !== "number") return;
+        live.reddit = { subscribers: a.subscribers, active: a.active_user_count ?? a.accounts_active ?? null };
+        try {
+          const n = await getJSON(`https://www.reddit.com/r/${SUB}/new.json?limit=10&raw_json=1`, 6000);
+          live.reddit.posts = n.data.children.map((c) => ({ title: c.data.title, score: c.data.score, comments: c.data.num_comments, created: c.data.created_utc, url: "https://www.reddit.com" + c.data.permalink }));
+        } catch (e) {}
+      }).catch(() => {}),
+      getJSON("https://xpektgames.itch.io/xianxia-survivor/data.json").then((d) => {
+        const r = d.rating || {}; live.itch = { rating: r.rating ?? null, rating_count: r.count ?? 0 };
+      }).catch(() => {}),
+    ];
+    await Promise.all(jobs);
+    hist.sort((a, b) => a.t < b.t ? -1 : 1);
+    renderAll();
+    btn.disabled = false; btn.textContent = "Refresh";
+  }
+
+  // ---------- controls
+  const sel = $("#metric");
+  METRICS.forEach((m) => { const o = el("option", null, m.label); o.value = m.k; sel.append(o); });
+  sel.addEventListener("change", renderTrend);
+  $("#range").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    trendDays = +b.dataset.days; $("#range").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderTrend();
+  });
+  $("#toptabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    topKey = b.dataset.k; $("#toptabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderTop();
+  });
+  $("#refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
