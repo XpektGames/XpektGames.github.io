@@ -1,7 +1,9 @@
 name: Collect traction stats
 
-# Saves a snapshot of Discord, Reddit, YouTube, itch.io and website numbers
-# to the "traction-data" branch every 3 hours. dashboard.html reads it.
+# Every 3 hours: collects Discord, Reddit, YouTube, itch.io and website
+# numbers, encrypts them with the STATS_PASSWORD secret, and saves the
+# sealed file to the "traction-sealed" branch. The dashboard decrypts it
+# in the browser with the same password. Nothing is ever saved unencrypted.
 on:
   schedule:
     - cron: "17 */3 * * *"
@@ -19,16 +21,25 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    env:
+      STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stop if no password is set
+        run: |
+          if [ ${#STATS_PASSWORD} -lt 8 ]; then
+            echo "::warning::Add a STATS_PASSWORD secret (8+ characters) to start collecting."
+            exit 1
+          fi
+      - run: pip install --quiet cryptography
       - name: Check out data branch
         run: |
-          if git ls-remote --exit-code origin traction-data >/dev/null; then
-            git fetch --depth 1 origin traction-data
+          if git ls-remote --exit-code origin traction-sealed >/dev/null; then
+            git fetch --depth 1 origin traction-sealed
             git worktree add data FETCH_HEAD
           else
             git worktree add --detach data
-            cd data && git checkout --orphan traction-data && git rm -rfq . && cd ..
+            cd data && git checkout --orphan traction-sealed && git rm -rfq . && cd ..
           fi
       - name: Collect
         env:
@@ -36,12 +47,17 @@ jobs:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
           REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
-        run: python3 .github/scripts/collect_traction.py data
+        run: |
+          mkdir -p "$RUNNER_TEMP/plain"
+          python3 .github/scripts/seal_stats.py open data/stats.sealed.json "$RUNNER_TEMP/plain"
+          python3 .github/scripts/collect_traction.py "$RUNNER_TEMP/plain"
+          python3 .github/scripts/seal_stats.py close "$RUNNER_TEMP/plain" data/stats.sealed.json
+          rm -rf "$RUNNER_TEMP/plain"
       - name: Save
         run: |
           cd data
           git config user.name "traction-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add latest.json history.json
-          git commit -qm "Traction snapshot $(date -u +%FT%TZ)" || exit 0
-          git push origin HEAD:refs/heads/traction-data
+          git add stats.sealed.json
+          git commit -qm "Sealed traction snapshot" || exit 0
+          git push origin HEAD:refs/heads/traction-sealed

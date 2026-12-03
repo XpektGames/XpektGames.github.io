@@ -73,6 +73,12 @@
     .subtabs{display:flex;gap:6px;flex-wrap:wrap}
     .subtabs button{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.8rem}
     .subtabs button[aria-pressed="true"]{color:#120e06;background:var(--accent-2);border-color:var(--accent-2)}
+    #lock{min-height:70vh;display:flex;align-items:center;justify-content:center}
+    #lock form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:min(360px,100%);display:flex;flex-direction:column;gap:12px}
+    #lock input[type=password]{font:inherit;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 12px;width:100%}
+    #lock label.rem{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.88rem}
+    #lock .err{color:var(--down);font-size:.85rem;min-height:1.2em;margin:0}
+    .hidden{display:none!important}
     footer{color:var(--faint);font-size:.78rem;padding:20px 0 40px;border-top:1px solid var(--border)}
   </style>
 </head>
@@ -83,11 +89,22 @@
     <div class="meta">
       <span id="updated">Loading…</span>
       <button class="btn" id="refresh">Refresh</button>
+      <button class="btn-ghost" id="lockbtn" title="Forget the password on this device">Lock</button>
     </div>
   </div>
 </header>
 
-<main class="wrap">
+<div id="lock" class="wrap hidden">
+  <form id="lockform">
+    <strong>Enter your dashboard password</strong>
+    <input type="password" id="pw" autocomplete="current-password" aria-label="Password" required>
+    <label class="rem"><input type="checkbox" id="remember" checked> Remember on this device</label>
+    <p class="err" id="pwerr"></p>
+    <button class="btn" type="submit">Open</button>
+  </form>
+</div>
+
+<main class="wrap hidden" id="main">
   <div id="setup" class="panel setup" hidden>
     <strong>Not connected yet</strong>
     <ul id="setup-list"></ul>
@@ -150,13 +167,24 @@
   </div>
 </main>
 
-<footer>
-  <div class="wrap" id="foot">Snapshots are saved every 3 hours. Discord, Reddit and the itch.io rating also refresh live when you open this page.</div>
+<footer class="hidden" id="foot-wrap">
+  <div class="wrap" id="foot">Snapshots are saved every 3 hours, encrypted with your password. Discord, Reddit and the itch.io rating also refresh live when you open this page.</div>
 </footer>
 
 <script>
 (() => {
-  const REPO_RAW = "https://raw.githubusercontent.com/XpektGames/XpektGames.github.io/traction-data/";
+  const SEALED = "https://raw.githubusercontent.com/XpektGames/XpektGames.github.io/traction-sealed/stats.sealed.json";
+  const PW_KEY = "xg-traction-pw";
+  let password = null;
+  try { password = localStorage.getItem(PW_KEY) || sessionStorage.getItem(PW_KEY); } catch (e) {}
+
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function unseal(box, pw) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(box.salt), iterations: box.rounds }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
   const DISCORD = "FAnfd3PwNW", SUB = "XpektGames";
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -395,9 +423,12 @@
   async function load() {
     const btn = $("#refresh"); btn.disabled = true; btn.textContent = "Loading…";
     const bust = "?t=" + Date.now();
+    let wrongPw = false, noData = false;
     const jobs = [
-      getJSON(REPO_RAW + "latest.json" + bust).then((d) => snap = d).catch(() => {}),
-      getJSON(REPO_RAW + "history.json" + bust).then((d) => hist = Array.isArray(d) ? d : []).catch(() => {}),
+      getJSON(SEALED + bust).then(async (box) => {
+        try { const d = await unseal(box, password); snap = d.latest || {}; hist = Array.isArray(d.history) ? d.history : []; }
+        catch (e) { wrongPw = true; }
+      }).catch(() => { noData = true; }),
       getJSON(`https://discord.com/api/v10/invites/${DISCORD}?with_counts=true`).then((d) => {
         if (typeof d.approximate_member_count === "number") live.discord = { members: d.approximate_member_count, online: d.approximate_presence_count };
       }).catch(() => {}),
@@ -414,6 +445,9 @@
       }).catch(() => {}),
     ];
     await Promise.all(jobs);
+    if (wrongPw) { forget(); showLock("That password didn't open the stats. Try again."); btn.disabled = false; btn.textContent = "Refresh"; return; }
+    showMain();
+    if (noData) $("#updated").textContent = "No snapshot yet";
     hist.sort((a, b) => a.t < b.t ? -1 : 1);
     renderAll();
     btn.disabled = false; btn.textContent = "Refresh";
@@ -432,7 +466,24 @@
     topKey = b.dataset.k; $("#toptabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderTop();
   });
   $("#refresh").addEventListener("click", load);
-  load();
+
+  function forget() { password = null; try { localStorage.removeItem(PW_KEY); sessionStorage.removeItem(PW_KEY); } catch (e) {} }
+  function showLock(msg) {
+    $("#lock").classList.remove("hidden"); $("#main").classList.add("hidden"); $("#foot-wrap").classList.add("hidden");
+    $("#refresh").classList.add("hidden"); $("#lockbtn").classList.add("hidden"); $("#updated").textContent = "";
+    $("#pwerr").textContent = msg || ""; $("#pw").value = ""; $("#pw").focus();
+  }
+  function showMain() {
+    $("#lock").classList.add("hidden"); $("#main").classList.remove("hidden"); $("#foot-wrap").classList.remove("hidden");
+    $("#refresh").classList.remove("hidden"); $("#lockbtn").classList.remove("hidden");
+  }
+  $("#lockform").addEventListener("submit", (e) => {
+    e.preventDefault(); password = $("#pw").value;
+    try { ($("#remember").checked ? localStorage : sessionStorage).setItem(PW_KEY, password); } catch (err) {}
+    $("#pwerr").textContent = "Opening…"; load();
+  });
+  $("#lockbtn").addEventListener("click", () => { forget(); showLock(); });
+  if (password) load(); else showLock();
 })();
 </script>
 </body>

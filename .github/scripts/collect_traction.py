@@ -247,7 +247,7 @@ def main():
             snap[name] = fn()
         except Exception as e:
             snap[name] = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
-        print(name, json.dumps(snap[name])[:300])
+        print(name, "error" if "error" in snap[name] else "ok")
 
     hist_path = os.path.join(outdir, "history.json")
     try:
