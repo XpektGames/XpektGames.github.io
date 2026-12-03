@@ -8,8 +8,6 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-wi5nvd]
 
 permissions:
   contents: write
