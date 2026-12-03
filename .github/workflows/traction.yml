@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-wi5nvd]
 
 permissions:
   contents: write
