@@ -155,3 +155,9 @@ nav .submenu .game-link span{white-space:nowrap}
 /* v9: forms */
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
 .form-status{margin:.5rem 0 0;min-height:1.4em;color:#d4af37}
+
+/* Text pages (privacy policy) */
+.prose{max-width:760px}
+.prose h2{margin-top:1.6em}
+.prose ul{color:var(--muted);margin:0 0 1em;padding-left:1.2em}
+.prose .effective{color:var(--accent-2);font-size:.95rem}
