@@ -161,3 +161,7 @@ nav .submenu .game-link span{white-space:nowrap}
 .prose h2{margin-top:1.6em}
 .prose ul{color:var(--muted);margin:0 0 1em;padding-left:1.2em}
 .prose .effective{color:var(--accent-2);font-size:.95rem}
+/* v8: screenshot rows */
+.screenshots + .screenshots{margin-top:20px}
+.grid.screenshots-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.grid.screenshots-3{grid-template-columns:1fr}}
