@@ -166,7 +166,7 @@ nav .submenu .game-link span{white-space:nowrap}
 .grid.screenshots-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:700px){.grid.screenshots-3{grid-template-columns:1fr}}
 
-/* v10: gameplay clips (clip left, arrow and explanation right) */
+/* v10: gameplay clips (clip left, explanation right) */
 .wrap-wide{max-width:1240px}
 .clip-row{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:clamp(24px,3.5vw,48px);align-items:center;margin-top:64px}
 h2 + .clip-row{margin-top:32px}
@@ -176,7 +176,6 @@ h2 + .clip-row{margin-top:32px}
 .clip-toggle:hover{background:rgba(0,0,0,.85)}
 .clip-toggle:focus-visible{outline:2px solid var(--accent-2);outline-offset:-2px}
 .clip-toggle svg{width:16px;height:16px;fill:currentColor}
-.clip-arrow{display:block;fill:var(--accent);margin-bottom:10px}
 .clip-text h3{font-family:"Kaushan Script","Cormorant Garamond",cursive;font-weight:400;font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.2;color:var(--accent-2)}
 .clip-text b{color:var(--text);font-weight:600}
 .clip-text ul{margin:0 0 1em;padding-left:1.2em;color:var(--muted)}
@@ -190,6 +189,30 @@ h2 + .clip-row{margin-top:32px}
 @media (max-width:800px){
   .clip-row,.class-cards{grid-template-columns:minmax(0,1fr)}
   .clip-row{gap:18px;margin-top:56px}
-  /* the clip sits above the text here, so the arrow points up */
-  .clip-arrow{transform:rotate(90deg);width:48px;height:21px;margin:14px 0 22px -10px}
 }
+
+/* v11: clip slider (built by site.js from the clip rows) */
+.slider{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto 1fr;grid-template-areas:"stage text" "thumbs text";gap:14px clamp(24px,3.5vw,48px);margin-top:32px}
+.slider-stage{grid-area:stage;position:relative;touch-action:pan-y}
+.slider-text{grid-area:text;align-self:center}
+.slider-stage,.slider-text{display:grid}
+.slider-stage > .clip,.slider-text > .clip-text{grid-area:1/1;visibility:hidden;opacity:0}
+.slider-stage > .clip.is-on,.slider-text > .clip-text.is-on{visibility:visible;opacity:1;transition:opacity .3s}
+.slider-arrow{position:absolute;top:50%;z-index:1;width:52px;height:64px;margin-top:-32px;padding:0;border:0;background:rgba(0,0,0,.6);color:var(--accent-2);cursor:pointer;display:grid;place-items:center}
+.slider-arrow:hover{background:rgba(0,0,0,.85)}
+.slider-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.slider-prev{left:1px;border-radius:0 10px 10px 0}
+.slider-next{right:1px;border-radius:10px 0 0 10px}
+.slider-thumbs{grid-area:thumbs;align-self:start;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.slider-thumbs button{display:block;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none;cursor:pointer;opacity:.55;transition:opacity .2s}
+.slider-thumbs button:hover{opacity:.85}
+.slider-thumbs button[aria-current]{opacity:1;border-color:var(--accent-2)}
+.slider-thumbs img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.slider-arrow:focus-visible,.slider-thumbs button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (max-width:800px){
+  .slider{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"stage" "thumbs" "text"}
+  .slider-text{align-self:start;margin-top:10px}
+  .slider-arrow{width:44px;height:56px;margin-top:-28px}
+  .slider-thumbs{gap:5px}
+}
+@media (prefers-reduced-motion:reduce){.slider-stage > .clip.is-on,.slider-text > .clip-text.is-on{transition:none}}
