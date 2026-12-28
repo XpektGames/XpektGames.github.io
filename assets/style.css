@@ -64,6 +64,8 @@ h2::after{content:"";display:block;width:56px;height:2px;margin-top:10px;backgro
 
 form{display:grid;gap:14px;max-width:560px}
 label{font-weight:600;font-size:.95rem}
+.field-note{margin:6px 0 0;font-size:.85rem;line-height:1.5;color:var(--muted)}
+.field-note strong{color:var(--text)}
 input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
 textarea{min-height:140px;resize:vertical}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}

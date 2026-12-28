@@ -14,7 +14,7 @@
   <meta property="og:title" content="Xianxia Survivor | XpektGames">
   <meta property="og:description" content="Xianxia Survivor: cultivate your deck, survive the horde. A survivors-like roguelike deck-builder in an ink-style Chinese cultivation fantasy world, coming to PC and Android.">
   <meta property="og:image" content="https://xpektgames.com/assets/img/xianxia-survivor/og.jpg">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link rel="stylesheet" href="assets/style.css?v=12">
   <script src="assets/site.js?v=11" defer></script>
 </head>
 <body>
@@ -187,7 +187,7 @@
         <div>
           <h2>Join the beta</h2>
           <p><strong>The closed beta is now open on Google Play for Android.</strong> Sign up to play Xianxia Survivor before release and help shape the game.</p>
-          <p>Android: sign up with the email of the Google account you use on Google Play. Only invited testers can join, so please wait for your invite by email.</p>
+          <p>Android: only invited testers can join, so please wait for your invite by email.</p>
           <p>PC (Steam): the beta isn't open yet. Sign up and you'll get an email when beta keys go out.</p>
         </div>
         <!-- Sent through FormSubmit (formsubmit.co), which emails each signup to beta@xpektgames.com (an alias of contact@). -->
@@ -198,7 +198,8 @@
           <input type="hidden" name="_next" value="https://xpektgames.com/thanks.html">
           <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div><label for="b-name">Name</label><input id="b-name" name="name" required></div>
-          <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" required></div>
+          <div><label for="b-email">Email</label><input id="b-email" name="email" type="email" aria-describedby="b-email-note" required>
+            <p class="field-note" id="b-email-note"><strong>Android:</strong> use the Google account (usually a Gmail) you use in the Play Store. The invite only works for that address.<br><strong>PC:</strong> any email works.</p></div>
           <div><label for="b-platform">Platform</label>
             <select id="b-platform" name="platform"><option>Android</option><option>PC (Steam)</option></select></div>
           <div><button class="btn btn-primary" type="submit">Sign up for beta</button></div>
