@@ -15,7 +15,7 @@
   <meta property="og:description" content="Xianxia Survivor: cultivate your deck, survive the horde. A survivors-like roguelike deck-builder in an ink-style Chinese cultivation fantasy world, coming to PC and Android.">
   <meta property="og:image" content="https://xpektgames.com/assets/img/xianxia-survivor/og.jpg">
   <link rel="stylesheet" href="assets/style.css?v=12">
-  <script src="assets/site.js?v=11" defer></script>
+  <script src="assets/site.js?v=12" defer></script>
 </head>
 <body>
   <header class="site">
@@ -225,7 +225,7 @@
           <div><label for="i-email">Email</label><input id="i-email" name="email" type="email" required></div>
           <div><label for="i-topic">Topic</label>
             <select id="i-topic" name="topic"><option>General</option><option>Press</option><option>Business</option><option>Bug report</option></select></div>
-          <div><label for="i-msg">Message</label><textarea id="i-msg" name="message" required></textarea></div>
+          <div><label for="i-msg">Message</label><textarea id="i-msg" name="message" maxlength="5000" required></textarea></div>
           <div><button class="btn btn-primary" type="submit">Send inquiry</button></div>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
