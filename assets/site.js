@@ -11,24 +11,56 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Forms: send through FormSubmit without leaving the page; plain POST is the fallback.
+// FormSubmit can take very long to answer (even after the email arrived), so after a few seconds
+// the visitor gets a ready-written email instead. Only a real answer is shown as a success.
+const SLOW_AFTER = 5000;
 document.querySelectorAll('form.js-form').forEach(form => {
+  const status = form.querySelector('.form-status');
+  const btn = form.querySelector('button[type=submit]');
+  const email = form.action.split('/').pop();
+  const say = (text, withEmail) => {
+    status.textContent = text;
+    if (!withEmail) return;
+    const link = document.createElement('a');
+    const fields = [...new FormData(form)].filter(([name]) => !name.startsWith('_'));
+    link.href = 'mailto:' + email
+      + '?subject=' + encodeURIComponent(form.elements._subject.value)
+      + '&body=' + encodeURIComponent(fields.map(([name, value]) => name + ': ' + value).join('\r\n'));
+    link.textContent = email;
+    status.append(' ', link);
+  };
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const status = form.querySelector('.form-status');
-    const btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
-    status.textContent = 'Sending...';
+    say('Sending...');
+    let slow = false;
+    const timer = setTimeout(() => {
+      slow = true;
+      say("This is taking longer than usual and isn't confirmed yet. You can keep waiting, or send it by email instead:", true);
+    }, SLOW_AFTER);
+    let result = 'unknown';
     try {
+      // keepalive lets the request finish even if the visitor leaves the page.
       const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-        method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form)
+        method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form), keepalive: true
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
-      form.reset();
-      status.textContent = 'Thank you! It has been sent, and you will hear back by email.';
+      if (String(data.success) === 'false' || (res.status >= 400 && res.status < 500)) result = 'failed';
+      else if (res.ok) result = 'sent';
     } catch (err) {
-      status.textContent = 'Sorry, that did not go through. Please email support@xpektgames.com instead.';
-    } finally { btn.disabled = false; }
+      // A quick network error means it never left; after a long wait it may have arrived.
+      if (!slow) result = 'failed';
+    }
+    clearTimeout(timer);
+    btn.disabled = false;
+    if (result === 'sent') {
+      form.reset();
+      say('Thank you! It has been sent, and you will hear back by email.');
+    } else if (result === 'failed') {
+      say('Sorry, that did not go through. Please try again, or send it by email:', true);
+    } else {
+      say("We couldn't confirm that it arrived. To be sure, please send it by email:", true);
+    }
   });
 });
 
