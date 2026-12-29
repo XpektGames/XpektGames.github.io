@@ -218,3 +218,29 @@ h2 + .clip-row{margin-top:32px}
   .slider-thumbs{gap:5px}
 }
 @media (prefers-reduced-motion:reduce){.slider-stage > .clip.is-on,.slider-text > .clip-text.is-on{transition:none}}
+
+/* v13: dev logs (links on the game page, one page per dev log) */
+.devlogs{position:relative}
+.devlog-row{--gap:clamp(8px,2vw,20px);list-style:none;margin:0;padding:4px 0;display:flex;align-items:flex-end;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.devlog-row::-webkit-scrollbar{display:none}
+/* Three fit side by side; the newest (first) is a bit bigger. */
+.devlog-row li{flex:none;width:calc((100% - 2*var(--gap))*.31);scroll-snap-align:start}
+.devlog-row li:first-child{width:calc((100% - 2*var(--gap))*.38)}
+.devlog-row a{position:relative;display:block;aspect-ratio:1/1;border:1px solid rgba(212,175,55,.35);border-radius:12px;overflow:hidden;color:var(--text);text-decoration:none}
+.devlog-row a:hover,.devlog-row li:first-child a{border-color:var(--accent)}
+.devlog-row a:focus-visible{outline:2px solid var(--text);outline-offset:-4px}
+.devlog-row img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.devlog-row a:hover img{transform:scale(1.04)}
+.devlog-row span{position:absolute;inset:auto 0 0;padding:1.6em .4em .5em;text-align:center;font-family:"Kaushan Script",cursive;font-size:clamp(1rem,3vw,1.9rem);line-height:1.2;background:linear-gradient(transparent,rgba(0,0,0,.85) 55%)}
+.devlog-row li:first-child span{font-size:clamp(1.2rem,3.6vw,2.3rem)}
+.devlogs .slider-arrow[hidden]{display:none}
+.devlog{padding:40px 0 72px}
+.devlog h1{font-size:clamp(2.2rem,6vw,3.4rem)}
+.devlog li{margin-bottom:.35em}
+.devlog strong{color:var(--text)}
+.devlog-back a{text-decoration:none}
+.devlog figure{margin:0 0 20px}
+.devlog figure img{width:100%;height:auto;border:1px solid var(--border);border-radius:10px}
+.devlog figcaption{margin-top:6px;font-size:.9rem;color:var(--muted)}
+.before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+@media (max-width:600px){.before-after{grid-template-columns:minmax(0,1fr)}}
