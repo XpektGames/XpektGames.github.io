@@ -160,3 +160,31 @@ document.querySelectorAll('form.js-form').forEach(form => {
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; update(); }, { threshold: .25 }).observe(stage);
   }
 })();
+
+// Dev log squares: arrows for older and newer ones, shown only when there is more to see that way.
+(() => {
+  const row = document.querySelector('.devlog-row');
+  if (!row) return;
+  const arrow = (className, label, d, dir) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slider-arrow ' + className;
+    b.setAttribute('aria-label', label);
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    b.addEventListener('click', () => {
+      const smooth = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+      row.scrollBy({ left: dir * row.lastElementChild.offsetWidth, behavior: smooth ? 'smooth' : 'auto' });
+    });
+    row.parentElement.append(b);
+    return b;
+  };
+  const newer = arrow('slider-prev', 'Newer dev logs', 'M15 4l-8 8 8 8', -1);
+  const older = arrow('slider-next', 'Previous dev logs', 'M9 4l8 8-8 8', 1);
+  const update = () => {
+    newer.hidden = row.scrollLeft < 8;
+    older.hidden = row.scrollLeft > row.scrollWidth - row.clientWidth - 8;
+  };
+  row.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
