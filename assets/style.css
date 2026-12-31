@@ -242,5 +242,9 @@ h2 + .clip-row{margin-top:32px}
 .devlog figure{margin:0 0 20px}
 .devlog figure img{width:100%;height:auto;border:1px solid var(--border);border-radius:10px}
 .devlog figcaption{margin-top:6px;font-size:.9rem;color:var(--muted)}
+.devlog-update{padding:clamp(18px,3vw,28px);margin:24px 0 0;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:12px;background:var(--surface)}
+.devlog-update h2{margin-top:0}
+.devlog-update h3{margin:1.3em 0 .4em;font-size:1.4rem;color:var(--accent-2)}
+.devlog-update > :last-child{margin-bottom:0}
 .before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 @media (max-width:600px){.before-after{grid-template-columns:minmax(0,1fr)}}
